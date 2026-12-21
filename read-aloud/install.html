@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Aloud installer</title>
+<meta name="claude:search" content="Install page for Read Aloud, a browser bookmark that reads the story on a web page out loud and moves on to the next chapter by itself. Copy the code, save it as a bookmark on your phone, then tap it on any chapter page. A text-to-speech reader for web novels, with steps for iPhone and Android.">
+<style>
+:root {
+  /* One narrow column: the copy button first, then numbered steps per phone. */
+  --bg: #f4f1ea; --panel: #fffdf8; --ink: #1d2229; --muted: #5d6672; --line: #d9d3c6; --accent: #a8650a; --on-accent: #fff;
+  --body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171c; --panel: #1c2027; --ink: #ece7db; --muted: #9aa1ab; --line: #2e353e; --accent: #f0b64a; --on-accent: #14171c; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171c; --panel: #1c2027; --ink: #ece7db; --muted: #9aa1ab; --line: #2e353e; --accent: #f0b64a; --on-accent: #14171c; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--body); }
+main { max-width: 34rem; margin: 0 auto; padding: 28px 18px 56px; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+p { margin: 0; }
+.lede { color: var(--muted); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+button { font: 600 1.05rem var(--body); width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+textarea { width: 100%; height: 76px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); font: 12px/1.4 var(--mono); resize: none; }
+.note { font-size: 0.92rem; color: var(--muted); margin-top: 10px; }
+b { font-weight: 650; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Read Aloud</h1>
+    <p class="lede">A bookmark that reads the chapter you have open out loud, then loads the next chapter and keeps going.</p>
+  </header>
+
+  <section>
+    <h2>1. Copy the code</h2>
+    <button type="button" id="copy">Copy code</button>
+    <textarea id="code" readonly aria-label="Bookmark code">{{BOOKMARKLET}}</textarea>
+    <p class="note" id="copy-note">If the button does nothing, tap inside the box, choose Select All, then Copy.</p>
+  </section>
+
+  <section>
+    <h2>2. Save it as a bookmark on iPhone (Safari)</h2>
+    <ol>
+      <li>Open any page in Safari. Tap <b>Share</b>, then <b>Add Bookmark</b>. Name it <b>Read Aloud</b> and save.</li>
+      <li>Tap the <b>Bookmarks</b> icon (the open book), then <b>Edit</b>, then the Read Aloud bookmark.</li>
+      <li>Clear the address line, paste the code, tap <b>Done</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. Or on Android (Chrome)</h2>
+    <ol>
+      <li>Open any page. Tap <b>⋮</b>, then the <b>star</b> to bookmark it.</li>
+      <li>Tap <b>⋮</b>, <b>Bookmarks</b>, then <b>⋮</b> beside the new bookmark and <b>Edit</b>.</li>
+      <li>Name it <b>Read Aloud</b>, replace the URL with the code, and go back.</li>
+    </ol>
+    <p class="note">To run it in Chrome, tap the address bar, type <b>Read Aloud</b> and tap the bookmark in the suggestions. Opening it from the bookmarks list does not work.</p>
+  </section>
+
+  <section>
+    <h2>3. Listen</h2>
+    <ol>
+      <li>Open a chapter of your story in the browser.</li>
+      <li>Tap <b>Bookmarks</b>, then <b>Read Aloud</b>. The chapter opens in a dark reading screen.</li>
+      <li>Tap <b>Play</b>. At the end of the chapter it loads the next one and carries on.</li>
+    </ol>
+    <p class="note">Keep the phone plugged in and the browser on screen. The reader stops the screen from sleeping while it plays, because phones silence a web page once it is locked or in the background.</p>
+  </section>
+</main>
+<script>
+const code = document.getElementById('code');
+const btn = document.getElementById('copy');
+btn.addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(code.value); ok = true; } catch (e) {
+    code.focus(); code.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+  }
+  btn.textContent = ok ? 'Copied' : 'Select the box below and copy';
+  setTimeout(() => { btn.textContent = 'Copy code'; }, 2500);
+});
+code.addEventListener('focus', () => code.select());
+</script>
+</body>
+</html>

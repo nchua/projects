@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><title>Test Story Chapter 2 | Mock</title></head><body>
+<div id="app"></div>
+<a href="/ch1.html">Prev</a> <a href="/ch3.html">Next Chapter</a>
+<script>
+setTimeout(function(){
+  document.getElementById('app').innerHTML = '<h1>Chapter 2 - Scripted</h1>' +
+    '<p>Chapter two is filled in by script after the page loads, which a plain fetch cannot see, so the reader has to fall back to a hidden frame.</p>' +
+    '<p>It needs to be long enough as well, so here is a second paragraph with plenty of words in it, and then a few more words after those, and a few more again for good measure.</p>' +
+    '<p>Chapter two ends here.</p>';
+}, 300);
+</script></body></html>
