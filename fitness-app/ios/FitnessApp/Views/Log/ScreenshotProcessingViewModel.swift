@@ -113,6 +113,10 @@ class ScreenshotProcessingViewModel: ObservableObject {
             }
         }
 
+        if workoutSaved || activitySaved {
+            NotificationManager.shared.workoutLogged(on: selectedDate)
+        }
+
         isProcessing = false
     }
 
@@ -303,6 +307,7 @@ class ScreenshotProcessingViewModel: ObservableObject {
             savedActivityId = response.activityId
             savedWorkoutId = response.workoutId
             workoutSaved = true
+            NotificationManager.shared.workoutLogged(on: selectedDate)
         } catch {
             self.error = "Failed to save activity: \(error.localizedDescription)"
         }

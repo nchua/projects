@@ -243,6 +243,7 @@ class LogViewModel: ObservableObject {
             let response = try await APIClient.shared.createWorkoutWithXP(workout)
             xpRewardResponse = response
             workoutSaved = true
+            NotificationManager.shared.workoutLogged(on: workoutDate)
             // Successful network call — also attempt to drain any previously-queued workouts.
             Task { await retryPendingWorkouts(silent: true) }
             // Don't reset yet - wait for XP popup dismissal

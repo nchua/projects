@@ -121,6 +121,13 @@ class NotificationManager: NSObject, ObservableObject, UNUserNotificationCenterD
         cancelNotification(identifier: "streak_at_risk")
     }
 
+    /// Call right after a workout saves: drops today's streak warning when the
+    /// workout is for today, without waiting for the next Status reload.
+    func workoutLogged(on date: Date) {
+        guard Calendar.current.isDateInToday(date) else { return }
+        cancelStreakReminder()
+    }
+
     func cancelAllPendingNotifications() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }

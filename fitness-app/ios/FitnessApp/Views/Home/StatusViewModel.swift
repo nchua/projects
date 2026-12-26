@@ -13,6 +13,8 @@ struct WeeklyStats {
 @MainActor
 class StatusViewModel: ObservableObject {
     @Published var recentWorkout: WorkoutSummaryResponse?
+    /// Newest few workouts, for the streak-warning "worked out today" check.
+    private var latestWorkouts: [WorkoutSummaryResponse] = []
     @Published var weeklyReview: WeeklyReviewResponse?
     @Published var recentPRs: [PRResponse] = []
     @Published var insights: [InsightResponse] = []
@@ -179,8 +181,9 @@ class StatusViewModel: ObservableObject {
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
                 do {
-                    let workouts = try await APIClient.shared.getWorkouts(limit: 1, offset: 0)
+                    let workouts = try await APIClient.shared.getWorkouts(limit: 5, offset: 0)
                     self.recentWorkout = workouts.first
+                    self.latestWorkouts = workouts
                 } catch {
                     self.recordLoadError("workouts", error)
                 }
@@ -349,14 +352,13 @@ class StatusViewModel: ObservableObject {
 
         // Schedule streak-at-risk if user has an active streak
         if let streak = userProgress?.currentStreak, streak > 0 {
-            // Only schedule if no workout logged today
-            let hasWorkoutToday: Bool
-            if let recent = recentWorkout?.date {
-                let recentDate = recent.parseISO8601Date() ?? Date.distantPast
-                hasWorkoutToday = Calendar.current.isDateInToday(recentDate)
-            } else {
-                hasWorkoutToday = false
-            }
+            // Only schedule if no workout logged today. Compare local day keys,
+            // never the parsed `date`: manual/screenshot logs store local
+            // midnight, which parses as UTC and lands on yesterday west of
+            // Greenwich. Check several rows because the `date` sort mixes both
+            // conventions, so today's workout isn't always first.
+            let today = DateFormatter.localDate.string(from: Date())
+            let hasWorkoutToday = latestWorkouts.contains { $0.dayKey == today }
 
             if !hasWorkoutToday {
                 nm.scheduleStreakAtRiskNotification(currentStreak: streak)
